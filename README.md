@@ -305,3 +305,26 @@ endorsement or grant rights to third-party branding or email content.
 - [HACS custom repositories](https://www.hacs.xyz/docs/faq/custom_repositories/)
 - [HACS integration packaging](https://www.hacs.xyz/docs/publish/integration/)
 - [HACS Marketplace documentation](https://www.hacs.xyz/docs/marketplace/)
+
+## Upgrading, renaming and removal
+
+Version 3.1.0 preserves existing sensor unique IDs and the runner’s local results store. Back up Home Assistant before upgrading. Use **Reconfigure** on the existing entry to change a display name. The barcode identifies the runner. Add a separate entry for a different person. There are no polling or account options.
+
+Results change when an import or manual correction succeeds. The current year and rolling windows also refresh at local midnight. Volunteer Locations and Visited Locations are optional and disabled for newly registered entities. Enable them on the runner’s device page. Existing entity registry preferences are retained. Diagnostics report only whether history is complete and whether run and volunteering records exist.
+
+If saved records cannot be interpreted, check **Settings > System > Repairs**. Keep a copy of the data and restore a known good backup before reloading. If an email fails validation, check the complete subject, body, supported language and matching barcode. The integration does not verify barcode ownership.
+
+To remove a runner, disable its import automation and delete its integration entry under **Settings > Devices & services**. Uninstall the integration and restart to remove the code. The IMAP account, messages, local results files, recorder history and backups are separate. A new entry gets a new storage key and does not automatically reconnect to the old results file.
+
+## Integration quality
+
+The [Platinum self-assessment](custom_components/parkrun5k/quality_scale.yaml) lists the applicable Home Assistant rules and exemptions. This custom integration has no official Home Assistant tier. Run the full offline verification on Python 3.14 in a clean virtual environment.
+
+```sh
+python -m pip install -r requirements-test.txt
+python -m mypy
+python -m pytest --cov --cov-report=term-missing --cov-report=json:coverage.json
+python scripts/check_coverage.py
+```
+
+The coverage check requires over 95% per module including branches, and 100% for the configuration flow and diagnostics.

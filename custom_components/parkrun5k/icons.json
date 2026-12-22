@@ -1,0 +1,45 @@
+{
+  "entity": {
+    "sensor": {
+      "category": {
+        "default": "mdi:run-fast"
+      },
+      "milestone": {
+        "default": "mdi:medal"
+      },
+      "latest_run": {
+        "default": "mdi:calendar"
+      },
+      "total_runs": {
+        "default": "mdi:counter"
+      },
+      "locations": {
+        "default": "mdi:map-marker-multiple"
+      },
+      "volunteers": {
+        "default": "mdi:account-group"
+      },
+      "pb": {
+        "default": "mdi:timer-outline"
+      },
+      "best_age_grade": {
+        "default": "mdi:calendar-star"
+      },
+      "year_best": {
+        "default": "mdi:calendar-clock"
+      },
+      "rolling_12m_time": {
+        "default": "mdi:calendar-clock"
+      },
+      "rolling_12m_age_grade": {
+        "default": "mdi:calendar-clock"
+      },
+      "volunteer_locations": {
+        "default": "mdi:map-marker-multiple"
+      },
+      "visited_locations": {
+        "default": "mdi:map-marker-multiple"
+      }
+    }
+  }
+}

@@ -132,65 +132,6 @@ class EmailImportTests(unittest.TestCase):
         self.assertEqual(data['unique_locations'], 2)
 
 
-class ServiceTests(unittest.IsolatedAsyncioTestCase):
-    async def test_service_saves_and_publishes_and_rejects_wrong_runner(self):
-        import ast
-        import asyncio
-        from types import SimpleNamespace
-        from unittest.mock import AsyncMock, Mock
-        tree = ast.parse((ROOT / 'custom_components/parkrun5k/__init__.py').read_text())
-        handler = next(n for n in ast.walk(tree) if isinstance(n, ast.AsyncFunctionDef) and n.name == 'handle_import_email')
-        class Coordinator:
-            pass
-        target = Coordinator()
-        target.barcode = '1234567'
-        target.runner_name = 'Test Runner'
-        target.data = None
-        target.import_lock = asyncio.Lock()
-        target.store = SimpleNamespace(async_save=AsyncMock())
-        target.async_set_updated_data = Mock()
-        hass = SimpleNamespace(data={'parkrun5k': {'entry': target, 'auto_refresh_unsub': lambda: None}})
-        namespace = {'hass': hass, 'DOMAIN': 'parkrun5k', 'CONF_ATHLETE_ID': 'athlete_id',
-                     'ParkrunDataUpdateCoordinator': Coordinator, 'ServiceValidationError': ValueError,
-                     'parse_email': module.parse_email, 'merge_email': module.merge_email,
-                     'get_event_name': name, 'get_event_id': lambda value: 2970}
-        exec(compile(ast.Module(body=[handler], type_ignores=[]), '<actual service handler>', 'exec'), namespace)
-        call = SimpleNamespace(data={'athlete_id': 'A1234567', 'subject': SUBJECT, 'body': BODY})
-        await namespace['handle_import_email'](call)
-        saved = target.store.async_save.call_args.args[0]
-        self.assertEqual(saved['total_runs'], 175)
-        target.async_set_updated_data.assert_called_once_with(saved)
-        call.data['body'] = BODY.replace('1234567', '111')
-        with self.assertRaises(ValueError):
-            await namespace['handle_import_email'](call)
-        self.assertEqual(target.store.async_save.call_count, 1)
-
-    async def test_failed_save_does_not_publish_unsaved_data(self):
-        # Parser/merger tests cover rejected inputs; the handler orders durable
-        # saving before publication, so a storage exception must stop publication.
-        import ast
-        from types import SimpleNamespace
-        from unittest.mock import AsyncMock, Mock
-        import asyncio
-        tree = ast.parse((ROOT / 'custom_components/parkrun5k/__init__.py').read_text())
-        handler = next(n for n in ast.walk(tree) if isinstance(n, ast.AsyncFunctionDef) and n.name == 'handle_import_email')
-        class Coordinator:
-            pass
-        c = Coordinator()
-        c.barcode, c.runner_name, c.data = '1234567', 'Test Runner', None
-        c.import_lock = asyncio.Lock()
-        c.store = SimpleNamespace(async_save=AsyncMock(side_effect=OSError('disk full')))
-        c.async_set_updated_data = Mock()
-        namespace = {'hass': SimpleNamespace(data={'parkrun5k': {'entry': c}}), 'DOMAIN': 'parkrun5k',
-                     'CONF_ATHLETE_ID': 'athlete_id', 'ParkrunDataUpdateCoordinator': Coordinator,
-                     'ServiceValidationError': ValueError, 'parse_email': module.parse_email,
-                     'merge_email': module.merge_email, 'get_event_name': name, 'get_event_id': lambda value: 2970}
-        exec(compile(ast.Module(body=[handler], type_ignores=[]), '<actual service handler>', 'exec'), namespace)
-        with self.assertRaises(OSError):
-            await namespace['handle_import_email'](SimpleNamespace(data={'athlete_id': '1234567', 'subject': SUBJECT, 'body': BODY}))
-        c.async_set_updated_data.assert_not_called()
-
-
 class RecordsTests(unittest.TestCase):
     def setUp(self):
         from parkrun_email_tests import records
@@ -256,18 +197,6 @@ class RecordsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.records.manual_update(original, changes, 'Test Runner')
             self.assertEqual(original, {'total_runs': 175})
-
-    def test_sensor_uses_current_year_not_last_run_year(self):
-        import ast
-        from types import SimpleNamespace
-        tree = ast.parse((ROOT / 'custom_components/parkrun5k/sensor.py').read_text())
-        cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'ParkrunYearBestSensor')
-        method = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == 'native_value')
-        method.decorator_list = []
-        namespace = {'dt_util': SimpleNamespace(now=lambda: SimpleNamespace(year=2027))}
-        exec(compile(ast.Module(body=[method], type_ignores=[]), '<sensor>', 'exec'), namespace)
-        sensor = SimpleNamespace(coordinator=SimpleNamespace(data={'year_bests': {'2026': '23:25'}}))
-        self.assertIsNone(namespace['native_value'](sensor))
 
 if __name__ == '__main__':
     unittest.main()

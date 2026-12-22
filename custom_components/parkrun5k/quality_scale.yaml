@@ -1,0 +1,168 @@
+# Platinum self-assessment for a custom integration. No official HA rating.
+rules:
+  # Bronze
+  action-setup:
+    status: done
+    comment: "Registered in async_setup independently of loaded entries."
+  appropriate-polling:
+    status: done
+    comment: "Local push only. Calendar sensors also update at midnight."
+  brands:
+    status: done
+    comment: "Local icon and high-resolution icon included in brand/."
+  common-modules:
+    status: done
+    comment: "Shared parser, migration and record modules."
+  config-flow:
+    status: done
+    comment: "UI validates a local barcode and display name."
+  config-flow-test-coverage:
+    status: done
+    comment: "tests/ha_integration.py exercises all flow statements and branches."
+  dependency-transparency:
+    status: done
+    comment: "No third-party dependencies outside Home Assistant."
+  docs-actions:
+    status: done
+    comment: "README documents all actions and their fields."
+  docs-conditions:
+    status: exempt
+    comment: "No custom conditions."
+  docs-high-level-description:
+    status: done
+    comment: "README describes purpose and data sources."
+  docs-installation-instructions:
+    status: done
+    comment: "README includes prerequisites, setup and installation."
+  docs-removal-instructions:
+    status: done
+    comment: "README covers removal and retained data."
+  docs-triggers:
+    status: exempt
+    comment: "No custom triggers."
+  entity-event-setup:
+    status: done
+    comment: "CoordinatorEntity and async_on_remove clean up subscriptions."
+  entity-unique-id:
+    status: done
+    comment: "Existing entry and metric IDs preserved."
+  has-entity-name:
+    status: done
+    comment: "Sensor uses translated name relative to the device."
+  runtime-data:
+    status: done
+    comment: "Typed entry.runtime_data owns the coordinator."
+  test-before-configure:
+    status: done
+    comment: "Local name and barcode format validation. No remote identity service."
+  test-before-setup:
+    status: done
+    comment: "Load and prepare stored history before platform setup."
+  unique-config-entry:
+    status: done
+    comment: "Normalized barcode prevents duplicates."
+  # Silver
+  action-exceptions:
+    status: done
+    comment: "Validation and operational errors use translated HA exceptions."
+  config-entry-unloading:
+    status: done
+    comment: "Sensor platform unload covered by runtime tests."
+  docs-configuration-parameters:
+    status: done
+    comment: "README explains display name reconfiguration."
+  docs-installation-parameters:
+    status: done
+    comment: "README explains required inputs and identity selection."
+  entity-unavailable:
+    status: exempt
+    comment: "Local records remain valid offline. Missing statistics are unknown."
+  integration-owner:
+    status: done
+    comment: "B-Hartley in manifest."
+  log-when-unavailable:
+    status: exempt
+    comment: "No external connection to lose or restore."
+  parallel-updates:
+    status: done
+    comment: "Sensor platform declares zero for coordinator updates."
+  reauthentication-flow:
+    status: exempt
+    comment: "No credentials. IMAP is independently configured."
+  test-coverage:
+    status: done
+    comment: "scripts/check_coverage.py enforces over 95 percent per module and full flow and diagnostics coverage."
+  # Gold
+  devices:
+    status: done
+    comment: "One device per runner."
+  diagnostics:
+    status: done
+    comment: "Allowlisted aggregate diagnostics tested without private content."
+  discovery:
+    status: exempt
+    comment: "Runner identity requires manual input."
+  discovery-update-info:
+    status: exempt
+    comment: "No discoverable network endpoint."
+  docs-data-update:
+    status: done
+    comment: "README describes refresh timing and data source."
+  docs-examples:
+    status: done
+    comment: "README includes runnable YAML."
+  docs-known-limitations:
+    status: done
+    comment: "README identifies limitations and dependencies."
+  docs-supported-devices:
+    status: done
+    comment: "README identifies supported devices or account prerequisites."
+  docs-supported-functions:
+    status: done
+    comment: "README describes entities and functions."
+  docs-troubleshooting:
+    status: done
+    comment: "README covers setup and runtime troubleshooting."
+  docs-use-cases:
+    status: done
+    comment: "README describes monitoring and automation."
+  dynamic-devices:
+    status: exempt
+    comment: "One device per manually selected identity."
+  entity-category:
+    status: exempt
+    comment: "All sensors represent user-facing measurements or records."
+  entity-device-class:
+    status: done
+    comment: "Timestamp for latest run. Formatted results preserve existing time strings."
+  entity-disabled-by-default:
+    status: done
+    comment: "Optional volunteer and combined venue details disabled for new entities."
+  entity-translations:
+    status: done
+    comment: "Sensor names use translation keys."
+  exception-translations:
+    status: done
+    comment: "Translated action, validation and setup errors."
+  icon-translations:
+    status: done
+    comment: "Sensor icons in icons.json."
+  reconfiguration-flow:
+    status: done
+    comment: "Reconfigure the runner name without changing barcode or history."
+  repair-issues:
+    status: done
+    comment: "Unreadable record structures create a repair. Reload or removal clears it."
+  stale-devices:
+    status: exempt
+    comment: "One entry-owned device. No independently discovered devices."
+  # Platinum
+  async-dependency:
+    status: done
+    comment: "Storage is asynchronous. Parsing and merging run in the executor."
+  inject-websession:
+    status: exempt
+    comment: "No web requests."
+  strict-typing:
+    status: done
+    comment: "Strict mypy checks all integration modules using pyproject.toml."

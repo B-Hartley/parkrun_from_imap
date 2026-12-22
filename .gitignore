@@ -5,3 +5,8 @@ __pycache__/
 .env
 .storage/
 secrets.yaml
+*.pyc
+.coverage
+coverage.json
+.mypy_cache/
+.ruff_cache/
